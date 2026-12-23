@@ -1,57 +1,45 @@
 # Extraction SIAAP – Visualiseur Parquet
 
-Tableau de bord interactif des spécifications techniques extraites de fiches PDF.
+Application Marimo pour consulter les spécifications techniques extraites des fiches PDF.
 
-**Application :** https://imeneycf.github.io/parquet-viewer/
+**Lien :** https://imeneycf.github.io/parquet-viewer/
 
-## Contenu
+## Ce qu'on y trouve
 
-- **Résumé** : nombre d'équipements et de valeurs par statut, pour chaque PDF
-- **Un onglet par PDF** : les valeurs extraites, une ligne par équipement
-- **Contrôle** : le statut de chaque valeur, sa page et le texte lu dans le PDF
+- **Résumé** : le nombre d'équipements et de valeurs par statut, pour chaque PDF
+- **Un onglet par PDF** : les valeurs extraites, avec une ligne par équipement
+- **Contrôle** : pour chaque valeur, son statut, la page et le texte lu dans le PDF
 
-| Couleur | Statut |
-|---|---|
-| Vert | OK |
-| Orange | À vérifier |
-| Rouge | Non trouvé |
+Code couleur : vert = OK, orange = à vérifier, rouge = non trouvé.
 
-## Fonctionnement
+## Comment ça marche
 
 ```
-SharePoint  →  Power Automate  →  GitHub  →  Application Marimo
-(.parquet)     (envoi auto)       (Pages)    (dans le navigateur)
+SharePoint → Power Automate → GitHub → appli Marimo
 ```
 
-1. Un nouveau fichier `.parquet` est déposé dans le dossier SharePoint.
-2. Power Automate l'envoie dans ce dépôt et met à jour `index.json`.
-3. À l'ouverture, l'application lit `index.json` et charge les fichiers listés.
+Quand un `.parquet` est déposé dans le dossier SharePoint, Power Automate l'envoie dans ce dépôt et met à jour `index.json`. L'application lit ce fichier à l'ouverture pour savoir quoi charger.
 
-Les nouvelles données apparaissent après 1 à 2 minutes (Ctrl+F5 pour actualiser).
+Il faut compter 1 à 2 minutes avant de voir les nouvelles données (Ctrl+F5 si la page ne bouge pas).
 
-## Fichiers du dépôt
+## Les fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Application Marimo exportée en WebAssembly |
-| `index.json` | Liste des `.parquet` à charger (générée automatiquement) |
-| `*.parquet` | Données extraites, un fichier par PDF |
-| `_controle.parquet` | Statuts utilisés pour les couleurs et l'onglet Contrôle |
-| `assets/` | Ressources de l'interface Marimo |
-| `.nojekyll` | Permet à GitHub Pages de publier les fichiers commençant par `_` |
+| `index.html` et `assets/` | L'application exportée depuis Marimo |
+| `*.parquet` | Les données, un fichier par PDF |
+| `_controle.parquet` | Les statuts (couleurs et onglet Contrôle) |
+| `index.json` | La liste des fichiers à charger |
+| `.nojekyll` | Nécessaire pour que GitHub Pages publie les fichiers commençant par `_` |
 
-Ne pas modifier `index.json` à la main : il est réécrit à chaque envoi.
+`index.json` est réécrit à chaque envoi, donc inutile de le modifier à la main.
 
 ## Mettre à jour l'application
 
-Après modification du notebook `extraction_siaap.py` (non inclus dans ce dépôt) :
+Le notebook `extraction_siaap.py` n'est pas dans ce dépôt. Après une modification, il faut le réexporter :
 
 ```bash
 marimo export html-wasm sorties/extraction_siaap.py -o index.html --mode run
 ```
 
-Publier ensuite `index.html` et `assets/` ensemble. Dans la version en ligne, les chemins des ressources de `index.html` pointent vers le CDN jsDelivr (Marimo 0.25.2) : refaire ce remplacement après chaque export.
-
-## Technologies
-
-Marimo · Pyodide · Polars · PyArrow · Power Automate · GitHub Pages
+Ensuite, dans `index.html`, remplacer les chemins des ressources par ceux du CDN jsDelivr (Marimo 0.25.2). C'est à refaire à chaque export. Puis publier `index.html` et `assets/` ensemble.
